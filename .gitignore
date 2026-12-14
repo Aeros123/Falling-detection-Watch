@@ -11,6 +11,7 @@ npm-debug.log*
 .env
 .env.*
 web-dashboard/data/*.json
+htdocs/data/*.json
 
 # Arduino / ESP8266 build artifacts & local secrets
 build/
