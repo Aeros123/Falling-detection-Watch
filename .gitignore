@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# Node.js & Web Dashboard
+node_modules/
+npm-debug.log*
+.env
+.env.*
+web-dashboard/data/*.json
+
+# Arduino / ESP8266 build artifacts & local secrets
+build/
+*.bin
+*.elf
+*.map
+firmware/**/secrets.h
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/

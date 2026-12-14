@@ -1,0 +1,14 @@
+{
+  "name": "smart-fall-wristband-dashboard",
+  "version": "1.0.0",
+  "description": "Web Dashboard untuk monitoring Smart Fall Detection & Emergency Alert (Wemos D1 Mini + MAX30102 + MPU6050 + GY-NEO6M V2)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": ["iot", "esp8266", "wemos", "fall-detection", "max30102", "gps"],
+  "license": "MIT"
+}
