@@ -1,6 +1,6 @@
 # Web Dashboard — Smart Fall Detection & Emergency Alert
 
-Dashboard monitoring IoT real-time untuk menerima dan menampilkan seluruh data dari Wemos D1 Mini (`MPU6050`, `MAX30102`, `GY-NEO6M NEO-6 V2`, serta eskalasi peringatan 3 tingkat). Sudah mendukung **deploy langsung ke Vercel** (`public/` + `api/*.js` + **Supabase**) maupun dijalankan **secara lokal** (`npm start` → `node local-server.js`).
+Dashboard monitoring IoT real-time untuk menerima dan menampilkan seluruh data dari Wemos D1 Mini (`MPU6050`, `MAX30102`, `GY-NEO6M NEO-6 V2`, serta eskalasi peringatan 3 tingkat). Sudah mendukung **deploy langsung ke Vercel** (`server.js` + `public/` + **Supabase**) maupun dijalankan **secara lokal** (`npm start` → `node server.js`).
 
 ---
 
@@ -13,7 +13,7 @@ Dashboard monitoring IoT real-time untuk menerima dan menampilkan seluruh data d
 3. **Import di Vercel:**
    - Buka [vercel.com/new](https://vercel.com/new), pilih repositori GitHub Anda, lalu atur:
      - **Root Directory**: **`web-dashboard`** *(penting!)*
-     - **Framework Preset**: `Other`
+     - **Framework Preset**: `Node.js` (otomatis terdeteksi dari `server.js`)
 4. **Isi Environment Variables di Vercel** (*Project Settings → Environment Variables*):
    - `SUPABASE_URL` = **Project URL** dari *Supabase → Project Settings → API* (`https://xxxx.supabase.co`)
    - `SUPABASE_SERVICE_ROLE_KEY` = **`service_role` secret key** dari *Supabase → Project Settings → API*

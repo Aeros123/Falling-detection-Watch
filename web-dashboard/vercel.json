@@ -1,10 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "cleanUrls": true,
-  "rewrites": [
-    { "source": "/api/export.csv", "destination": "/api/export-csv" },
-    { "source": "/api/wemos/poll", "destination": "/api/wemos-poll" },
-    { "source": "/api/wemos/cancel", "destination": "/api/wemos-cancel" },
-    { "source": "/api/history/clear", "destination": "/api/history-clear" }
-  ]
+  "functions": {
+    "server.js": {
+      "includeFiles": "public/**"
+    }
+  }
 }
