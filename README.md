@@ -13,7 +13,7 @@ Gelang pintar berbasis IoT (*wearable*) untuk mendeteksi insiden jatuh pada lanj
   - `gps_module.h/.cpp`: Parser NMEA `TinyGPSPlus` untuk modul **GY-NEO6M NEO-6 V2** (live fix vs cache, satelit, HDOP, altitude, waktu UTC).
   - `iot_transport.h/.cpp`: Notifikasi **Telegram Bot**, **Dashboard Web Lokal** (`/`, `/api/status`, `/api/cancel`), **Webhook HTTP/HTTPS POST**, dan slot siap pakai untuk **Blynk**.
   - `config.h`: Pemetaan pin, ambang deteksi, baseline kalibrasi, serta kredensial Wi-Fi & IoT.
-- **[web-dashboard/](web-dashboard/)** — Dashboard Web real-time siap deploy ke **Vercel** (`public/` + `api/*.js` + **Supabase** / **Upstash Redis** + `vercel.json`) maupun dijalankan lokal via Node.js (`server.js`).
+- **[web-dashboard/](web-dashboard/)** — Dashboard Web real-time siap deploy ke **Vercel** (`public/` + `api/*.js` + **Supabase** / **Upstash Redis** + `vercel.json`) maupun dijalankan lokal via Node.js (`local-server.js`).
 - **[htdocs/](htdocs/)** — Versi **PHP + Apache** siap upload langsung ke folder **`htdocs`** di **InfinityFree** (atau cPanel/XAMPP/Laragon), berisi `index.php`, `styles.css`, `app.js`, dan API PHP di `htdocs/api/` dengan tema dan fitur yang identik.
 - **[gelang_case.py](gelang_case.py)**, **[gelang_base.stl](gelang_base.stl)**, **[gelang_lid.stl](gelang_lid.stl)** — Desain 3D parametrik casing gelang ergonomis (`68 × 38 × 19,9 mm`, jendela MAX30102 di tengah bawah + dudukan antena keramik GPS `25 × 25 mm`).
 - **[PKM-KC_Smart_Fall_Detection.pptx](PKM-KC_Smart_Fall_Detection.pptx)** & **[Proposal_PKM-KC_Smart_Fall_Detection_Kelompok 8.pdf](Proposal_PKM-KC_Smart_Fall_Detection_Kelompok%208.pdf)** — Materi presentasi dan dokumen proposal PKM-KC.

@@ -1,6 +1,6 @@
 # Web Dashboard — Smart Fall Detection & Emergency Alert
 
-Dashboard monitoring IoT real-time untuk menerima dan menampilkan seluruh data dari Wemos D1 Mini (`MPU6050`, `MAX30102`, `GY-NEO6M NEO-6 V2`, serta eskalasi peringatan 3 tingkat). Sudah mendukung **deploy langsung ke Vercel** (`public/` + `api/*.js` + **Upstash Redis**) maupun dijalankan **secara lokal** (`node server.js`).
+Dashboard monitoring IoT real-time untuk menerima dan menampilkan seluruh data dari Wemos D1 Mini (`MPU6050`, `MAX30102`, `GY-NEO6M NEO-6 V2`, serta eskalasi peringatan 3 tingkat). Sudah mendukung **deploy langsung ke Vercel** (`public/` + `api/*.js` + **Supabase**) maupun dijalankan **secara lokal** (`npm start` → `node local-server.js`).
 
 ---
 

@@ -19,6 +19,11 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const envLocalPath = path.join(__dirname, '.env.local');
+if (typeof process.loadEnvFile === 'function' && fs.existsSync(envLocalPath)) {
+  process.loadEnvFile(envLocalPath);
+}
+
 const PORT = Number(process.env.PORT || 3000);
 const API_KEY = process.env.WEB_API_KEY || '';
 const PUBLIC_DIR = path.join(__dirname, 'public');
