@@ -48,7 +48,10 @@ async function fetchState() {
     if (Array.isArray(msg.alerts)) state.alerts = msg.alerts;
 
     el('streamDot').classList.add('online');
-    if (msg.storage_mode === 'upstash-redis') {
+    if (msg.storage_mode === 'supabase') {
+      el('connBadge').textContent = 'Live • Supabase';
+      el('connBadge').className = 'pill pill-ok';
+    } else if (msg.storage_mode === 'upstash-redis') {
       el('connBadge').textContent = 'Live • Upstash Redis';
       el('connBadge').className = 'pill pill-ok';
     } else if (msg.storage_mode === 'local-file') {

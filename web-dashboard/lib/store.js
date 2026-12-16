@@ -1,8 +1,10 @@
 import { Redis } from '@upstash/redis';
+import { createClient } from '@supabase/supabase-js';
 
 export const MAX_SERIES = 120;
 export const MAX_ALERTS = 100;
 const REDIS_STATE_KEY = 'smart_fall:state:v1';
+const SUPABASE_STATE_ROW_ID = 'singleton';
 
 export function createDefaultState() {
   return {
@@ -35,6 +37,28 @@ export function createDefaultState() {
   };
 }
 
+let _supabaseClient = null;
+let _supabaseChecked = false;
+
+function getSupabaseClient() {
+  if (_supabaseChecked) return _supabaseClient;
+  _supabaseChecked = true;
+
+  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key =
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SECRET_KEY ||
+    process.env.SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (url && key) {
+    _supabaseClient = createClient(url, key, {
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
+  }
+  return _supabaseClient;
+}
+
 let _redisClient = null;
 let _redisChecked = false;
 
@@ -61,12 +85,35 @@ function getMemoryStore() {
 }
 
 export function getStorageMode(localFileEnabled = false) {
+  if (getSupabaseClient()) return 'supabase';
   if (getRedisClient()) return 'upstash-redis';
   if (localFileEnabled) return 'local-file';
   return 'memory-fallback';
 }
 
 export async function loadState(localPersistence = null) {
+  const supabase = getSupabaseClient();
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('smart_fall_state')
+      .select('state')
+      .eq('id', SUPABASE_STATE_ROW_ID)
+      .maybeSingle();
+
+    if (error) {
+      throw new Error(`Supabase read error: ${error.message}`);
+    }
+    const stored = data?.state;
+    if (stored && typeof stored === 'object' && stored.latest) {
+      return {
+        latest: stored.latest,
+        series: Array.isArray(stored.series) ? stored.series : [],
+        alerts: Array.isArray(stored.alerts) ? stored.alerts : []
+      };
+    }
+    return createDefaultState();
+  }
+
   const redis = getRedisClient();
   if (redis) {
     const stored = await redis.get(REDIS_STATE_KEY);
@@ -86,7 +133,48 @@ export async function loadState(localPersistence = null) {
   return getMemoryStore();
 }
 
-export async function saveState(state, localPersistence = null) {
+export async function saveState(state, localPersistence = null, latestItemForLog = null) {
+  const supabase = getSupabaseClient();
+  if (supabase) {
+    const { error } = await supabase.from('smart_fall_state').upsert({
+      id: SUPABASE_STATE_ROW_ID,
+      state,
+      updated_at: new Date().toISOString()
+    });
+    if (error) {
+      throw new Error(`Supabase write error: ${error.message}`);
+    }
+
+    if (latestItemForLog) {
+      const { error: logErr } = await supabase.from('smart_fall_logs').insert({
+        event: latestItemForLog.event,
+        level: latestItemForLog.level,
+        level_name: latestItemForLog.level_name,
+        svm: latestItemForLog.svm,
+        bpm: latestItemForLog.vitals_valid ? latestItemForLog.bpm : null,
+        spo2: latestItemForLog.vitals_valid ? latestItemForLog.spo2 : null,
+        sbp: latestItemForLog.vitals_valid ? latestItemForLog.sbp : null,
+        dbp: latestItemForLog.vitals_valid ? latestItemForLog.dbp : null,
+        contact_ok: latestItemForLog.contact_ok,
+        vitals_valid: latestItemForLog.vitals_valid,
+        bpm_abnormal: latestItemForLog.bpm_abnormal,
+        bp_abnormal: latestItemForLog.bp_abnormal,
+        lat: latestItemForLog.gps_fix ? latestItemForLog.lat : null,
+        lon: latestItemForLog.gps_fix ? latestItemForLog.lon : null,
+        gps_sats: latestItemForLog.gps_sats,
+        gps_hdop: latestItemForLog.gps_hdop,
+        gps_fix: latestItemForLog.gps_fix,
+        gps_live: latestItemForLog.gps_live,
+        source: latestItemForLog.source
+      });
+      if (logErr) {
+        // Jangan gagalkan state utama bila tabel smart_fall_logs belum dibuat
+        console.warn('[Supabase] smart_fall_logs insert skipped:', logErr.message);
+      }
+    }
+    return;
+  }
+
   const redis = getRedisClient();
   if (redis) {
     await redis.set(REDIS_STATE_KEY, state);
@@ -181,7 +269,7 @@ export async function ingestTelemetry(raw, source, localPersistence = null) {
     }
   }
 
-  await saveState(state, localPersistence);
+  await saveState(state, localPersistence, item);
   return { item, state };
 }
 

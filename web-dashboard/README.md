@@ -4,18 +4,23 @@ Dashboard monitoring IoT real-time untuk menerima dan menampilkan seluruh data d
 
 ---
 
-## 1. Deploy ke Vercel (Disarankan)
+## 1. Deploy ke Vercel dengan Supabase (Disarankan)
 
-1. Push proyek ini ke GitHub (`git add . && git commit -m "Ready for Vercel" && git push`).
-2. Buka [vercel.com/new](https://vercel.com/new), pilih repositori GitHub Anda, lalu atur:
-   - **Root Directory**: **`web-dashboard`** *(penting!)*
-   - **Framework Preset**: `Other`
-3. Klik **Deploy**.
-4. **Hubungkan Penyimpanan Persisten (Upstash Redis — Gratis di Vercel Marketplace):**
-   - Di halaman proyek Vercel Anda, buka tab **Storage** (atau **Marketplace**) → tambahkan **Upstash Redis** (atau jalankan `vercel integration add upstash` via Vercel CLI).
-   - Variabel `UPSTASH_REDIS_REST_URL` dan `UPSTASH_REDIS_REST_TOKEN` otomatis ditambahkan ke proyek; lakukan **Redeploy** sekali.
-   - *(Opsional keamanan)* Tambahkan Environment Variable `WEB_API_KEY` di Vercel Project Settings → Environment Variables, lalu samakan nilainya dengan `WEB_API_KEY` di `config.h` Wemos.
-5. **Hubungkan Wemos D1 Mini ke Vercel:**
+1. **Siapkan Tabel di Supabase:**
+   - Buka **Supabase Dashboard → SQL Editor → New Query**.
+   - Salin isi file [supabase_schema.sql](supabase_schema.sql), lalu klik **Run** (ini membuat tabel `smart_fall_state` dan `smart_fall_logs`).
+2. **Push proyek ke GitHub** (`git add . && git commit -m "Add Supabase support for Vercel" && git push`).
+3. **Import di Vercel:**
+   - Buka [vercel.com/new](https://vercel.com/new), pilih repositori GitHub Anda, lalu atur:
+     - **Root Directory**: **`web-dashboard`** *(penting!)*
+     - **Framework Preset**: `Other`
+4. **Isi Environment Variables di Vercel** (*Project Settings → Environment Variables*):
+   - `SUPABASE_URL` = **Project URL** dari *Supabase → Project Settings → API* (`https://xxxx.supabase.co`)
+   - `SUPABASE_SERVICE_ROLE_KEY` = **`service_role` secret key** dari *Supabase → Project Settings → API*
+   - `WEB_API_KEY` *(opsional)* = kunci keamanan untuk `POST /api/telemetry` dari Wemos D1 Mini
+   - *(Alternatif: gunakan **Upstash Redis** dari Vercel Marketplace dengan `UPSTASH_REDIS_REST_URL` & `UPSTASH_REDIS_REST_TOKEN`.)*
+5. Klik **Deploy** (atau **Redeploy** setelah menambah Env Vars). Di pojok kanan atas dashboard akan tampil badge **`Live • Supabase`**.
+6. **Hubungkan Wemos D1 Mini ke Vercel:**
    Di [config.h](../firmware/smart_fall_wristband/config.h):
    ```cpp
    #define ENABLE_WEB_WEBHOOK      1

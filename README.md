@@ -13,7 +13,7 @@ Gelang pintar berbasis IoT (*wearable*) untuk mendeteksi insiden jatuh pada lanj
   - `gps_module.h/.cpp`: Parser NMEA `TinyGPSPlus` untuk modul **GY-NEO6M NEO-6 V2** (live fix vs cache, satelit, HDOP, altitude, waktu UTC).
   - `iot_transport.h/.cpp`: Notifikasi **Telegram Bot**, **Dashboard Web Lokal** (`/`, `/api/status`, `/api/cancel`), **Webhook HTTP/HTTPS POST**, dan slot siap pakai untuk **Blynk**.
   - `config.h`: Pemetaan pin, ambang deteksi, baseline kalibrasi, serta kredensial Wi-Fi & IoT.
-- **[web-dashboard/](web-dashboard/)** — Dashboard Web real-time siap deploy ke **Vercel** (`public/` + `api/*.js` + **Upstash Redis** + `vercel.json`) maupun dijalankan lokal via Node.js (`server.js`).
+- **[web-dashboard/](web-dashboard/)** — Dashboard Web real-time siap deploy ke **Vercel** (`public/` + `api/*.js` + **Supabase** / **Upstash Redis** + `vercel.json`) maupun dijalankan lokal via Node.js (`server.js`).
 - **[htdocs/](htdocs/)** — Versi **PHP + Apache** siap upload langsung ke folder **`htdocs`** di **InfinityFree** (atau cPanel/XAMPP/Laragon), berisi `index.php`, `styles.css`, `app.js`, dan API PHP di `htdocs/api/` dengan tema dan fitur yang identik.
 - **[gelang_case.py](gelang_case.py)**, **[gelang_base.stl](gelang_base.stl)**, **[gelang_lid.stl](gelang_lid.stl)** — Desain 3D parametrik casing gelang ergonomis (`68 × 38 × 19,9 mm`, jendela MAX30102 di tengah bawah + dudukan antena keramik GPS `25 × 25 mm`).
 - **[PKM-KC_Smart_Fall_Detection.pptx](PKM-KC_Smart_Fall_Detection.pptx)** & **[Proposal_PKM-KC_Smart_Fall_Detection_Kelompok 8.pdf](Proposal_PKM-KC_Smart_Fall_Detection_Kelompok%208.pdf)** — Materi presentasi dan dokumen proposal PKM-KC.
@@ -41,7 +41,7 @@ npm start
 Buka **`http://localhost:3000`** di browser.
 
 > **Catatan Deploy:**
-> - **Vercel (`web-dashboard/` — Disarankan):** Atur **Root Directory** ke `web-dashboard` di Vercel, lalu tambahkan integrasi **Upstash Redis** dari Vercel Marketplace agar data Wemos (`/api/telemetry`) tersimpan permanen.
+> - **Vercel (`web-dashboard/` — Disarankan):** Atur **Root Directory** ke `web-dashboard` di Vercel, jalankan `web-dashboard/supabase_schema.sql` di Supabase SQL Editor, lalu isi `SUPABASE_URL` & `SUPABASE_SERVICE_ROLE_KEY` pada Environment Variables Vercel (atau gunakan Upstash Redis).
 > - **Hosting Node.js (`web-dashboard/`):** Bisa juga dideploy ke **Render**, **Railway**, atau **VPS** dengan `npm start`.
 > - **InfinityFree (`htdocs/`):** Upload **seluruh isi folder `htdocs/`** ke `/htdocs` InfinityFree. Dashboard & simulasi berjalan di browser, namun subdomain gratis InfinityFree memblokir request `POST` langsung dari `ESP8266HTTPClient` karena challenge anti-bot `aes.js`.
 
