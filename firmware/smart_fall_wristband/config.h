@@ -25,7 +25,8 @@
 #define WEB_API_KEY             "ISI_API_KEY_OPSIONAL"
 
 // Konfigurasi Blynk 2.0 (jika ENABLE_BLYNK = 1)
-// Catatan: Isi Template ID & Auth Token dari Blynk Console sebelum mengaktifkan
+// Catatan: Isi Template ID, Template Name & Auth Token dari Blynk Console,
+// lalu ubah ENABLE_BLYNK di atas menjadi 1 (lihat BLYNK_GUIDE.md untuk setup Datastream).
 #define BLYNK_TEMPLATE_ID       "TMPLxxxxxx"
 #define BLYNK_TEMPLATE_NAME     "SmartFallWristband"
 #define BLYNK_AUTH_TOKEN        "ISI_BLYNK_AUTH_TOKEN"

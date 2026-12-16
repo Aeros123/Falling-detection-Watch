@@ -78,6 +78,7 @@ void enterState(AlertLevel next, uint32_t nowMs) {
   } else if (next == ALERT_LEVEL1_WASPADA) {
     setOutputs(true, true);
     Serial.println(F("[STATE] -> TINGKAT 1 (WASPADA) - Jeda pembatalan 30 detik"));
+    iot.sendTelemetry(buildPayload());
   } else if (next == ALERT_LEVEL2_BAHAYA) {
     Serial.println(F("[STATE] -> TINGKAT 2 (BAHAYA) - Mengirim notifikasi"));
     TelemetryPayload p = buildPayload();

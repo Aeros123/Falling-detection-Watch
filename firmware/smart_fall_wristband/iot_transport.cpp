@@ -1,5 +1,5 @@
-#include "iot_transport.h"
 #include "config.h"
+#include "iot_transport.h"
 #include <ESP8266WiFi.h>
 #include <ESP8266HTTPClient.h>
 #include <WiFiClientSecureBearSSL.h>
@@ -10,8 +10,21 @@ static ESP8266WebServer webServer(80);
 #endif
 
 #if ENABLE_BLYNK
-// Uncomment jika library Blynk sudah diinstal lewat Arduino Library Manager:
-// #include <BlynkSimpleEsp8266.h>
+// Pastikan library "Blynk" (by Volodymyr Shymanskyy) terinstal di Arduino IDE
+#define BLYNK_PRINT Serial
+#include <BlynkSimpleEsp8266.h>
+static CancelCallback s_blynkCancelCb = nullptr;
+
+BLYNK_CONNECTED() {
+  Blynk.virtualWrite(V7, 0);
+}
+
+BLYNK_WRITE(V7) {
+  if (param.asInt() == 1 && s_blynkCancelCb) {
+    s_blynkCancelCb();
+    Blynk.virtualWrite(V7, 0);
+  }
+}
 #endif
 
 namespace {
@@ -110,7 +123,12 @@ void IotTransport::begin(CancelCallback onCancel) {
 #endif
 
 #if ENABLE_BLYNK
-  // Blynk.config(BLYNK_AUTH_TOKEN);
+  s_blynkCancelCb = _onCancel;
+  Blynk.config(BLYNK_AUTH_TOKEN);
+  if (isWifiConnected()) {
+    Blynk.connect(3000);
+  }
+  Serial.println(F("[Blynk] Konfigurasi Blynk 2.0 aktif."));
 #endif
 }
 
@@ -131,7 +149,9 @@ void IotTransport::loop(const TelemetryPayload& latest) {
 #endif
 
 #if ENABLE_BLYNK
-  // if (WiFi.status() == WL_CONNECTED) Blynk.run();
+  if (WiFi.status() == WL_CONNECTED) {
+    Blynk.run();
+  }
 #endif
 }
 
@@ -270,20 +290,22 @@ bool IotTransport::sendAlertNotification(const TelemetryPayload& p, const char* 
     msg += reasonNote;
   }
 
-  bool okTg  = sendTelegramMessage(msg);
-  bool okWeb = postWebWebhook(p, "alert");
+  bool okTg    = sendTelegramMessage(msg);
+  bool okWeb   = postWebWebhook(p, "alert");
+  bool okBlynk = false;
 
 #if ENABLE_BLYNK
-  // Blynk.virtualWrite(V0, (int)p.level);
-  // Blynk.virtualWrite(V1, p.bpm);
-  // Blynk.virtualWrite(V2, p.spo2);
-  // Blynk.virtualWrite(V3, p.sbp);
-  // Blynk.virtualWrite(V4, p.dbp);
-  // if (p.gpsFix) { Blynk.virtualWrite(V5, p.lat); Blynk.virtualWrite(V6, p.lon); }
-  // Blynk.logEvent(p.level == ALERT_LEVEL3_DARURAT ? "darurat" : "bahaya", msg);
+  if (isWifiConnected() && Blynk.connected()) {
+    sendTelemetry(p);
+    const char* evCode = (p.level == ALERT_LEVEL3_DARURAT) ? "darurat"
+                       : (p.level == ALERT_LEVEL2_BAHAYA)  ? "bahaya"
+                                                           : "waspada";
+    Blynk.logEvent(evCode, msg);
+    okBlynk = true;
+  }
 #endif
 
-  return okTg || okWeb;
+  return okTg || okWeb || okBlynk;
 }
 
 void IotTransport::sendTelemetry(const TelemetryPayload& p) {
@@ -292,18 +314,26 @@ void IotTransport::sendTelemetry(const TelemetryPayload& p) {
 #endif
 
 #if ENABLE_BLYNK
-  // if (isWifiConnected()) {
-  //   Blynk.virtualWrite(V0, (int)p.level);
-  //   if (p.vitalsValid) {
-  //     Blynk.virtualWrite(V1, p.bpm);
-  //     Blynk.virtualWrite(V2, p.spo2);
-  //     Blynk.virtualWrite(V3, p.sbp);
-  //     Blynk.virtualWrite(V4, p.dbp);
-  //   }
-  //   if (p.gpsFix) {
-  //     Blynk.virtualWrite(V5, p.lat);
-  //     Blynk.virtualWrite(V6, p.lon);
-  //   }
-  // }
+  if (isWifiConnected() && Blynk.connected()) {
+    Blynk.virtualWrite(V0, (int)p.level);
+    Blynk.virtualWrite(V8, p.svm);
+    if (p.vitalsValid) {
+      Blynk.virtualWrite(V1, p.bpm);
+      Blynk.virtualWrite(V2, p.spo2);
+      Blynk.virtualWrite(V3, p.sbp);
+      Blynk.virtualWrite(V4, p.dbp);
+    }
+    if (p.gpsFix) {
+      Blynk.virtualWrite(V5, p.lat);
+      Blynk.virtualWrite(V6, p.lon);
+      // Blynk 2.0 Location Datastream (Map widget): urutan parameter (longitude, latitude)
+      Blynk.virtualWrite(V10, p.lon, p.lat);
+    }
+    String summary = String(levelLabel(p.level)) + " | " +
+                     (p.contactOk ? "Kontak OK" : "Kontak Lepas") + " | " +
+                     (p.gpsFix ? (String(p.gpsLive ? "GPS Live " : "GPS Cache ") + String(p.gpsSatellites) + " sat")
+                               : (String("GPS Cari ") + String(p.gpsSatellites) + " sat"));
+    Blynk.virtualWrite(V9, summary);
+  }
 #endif
 }

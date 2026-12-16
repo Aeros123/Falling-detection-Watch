@@ -71,6 +71,6 @@ Langkah kalibrasi per pengguna sebelum pengujian:
 - **Menuju Web Dashboard (Eksternal / Vercel / Node / Python)**:
   - Sudah tersedia endpoint lokal `GET http://<IP_WEMOS>/api/status` dan `POST http://<IP_WEMOS>/api/cancel` (`ENABLE_LOCAL_WEBSERVER 1`).
   - Untuk mengirim ke server cloud/Web Anda, ubah `#define ENABLE_WEB_WEBHOOK 1` dan isi `WEB_API_URL` di `config.h`.
-- **Menuju Blynk**:
-  - Pasang library `Blynk`, isi `BLYNK_TEMPLATE_ID` dan `BLYNK_AUTH_TOKEN` di `config.h`, ubah `#define ENABLE_BLYNK 1`, lalu uncomment bagian `#include <BlynkSimpleEsp8266.h>` dan `Blynk.virtualWrite(...)` di `iot_transport.cpp`.
-  - Mapping Virtual Pin: `V0` Level Status (0–3), `V1` BPM, `V2` SpO₂, `V3` Sistolik, `V4` Diastolik, `V5` Latitude, `V6` Longitude.
+- **Menuju Blynk 2.0 (`blynk.cloud`)**:
+  - Pasang library `Blynk` (*by Volodymyr Shymanskyy*), isi `BLYNK_TEMPLATE_ID`, `BLYNK_TEMPLATE_NAME`, dan `BLYNK_AUTH_TOKEN` di `config.h`, lalu ubah `#define ENABLE_BLYNK 1` (kode di `iot_transport.cpp` sudah otomatis aktif tanpa perlu meng-uncomment manual).
+  - Buat Datastream `V0`–`V10` dan Events (`bahaya`, `darurat`) di Blynk Console sesuai panduan lengkap di [BLYNK_GUIDE.md](BLYNK_GUIDE.md).

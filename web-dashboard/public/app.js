@@ -37,26 +37,33 @@ el('btnAudio').addEventListener('click', () => {
   if (state.audioEnabled) playBeep(660, 100);
 });
 
-// --- Koneksi SSE Real-Time ---
-function connectStream() {
-  const es = new EventSource('/api/stream');
-  es.onopen = () => {
-    el('streamDot').classList.add('online');
-    el('connBadge').textContent = 'Server Aktif (SSE)';
-    el('connBadge').className = 'pill pill-ok';
-  };
-  es.onerror = () => {
-    el('streamDot').classList.remove('online');
-    el('connBadge').textContent = 'Koneksi Putus...';
-    el('connBadge').className = 'pill pill-danger';
-  };
-  es.onmessage = (evt) => {
-    const msg = JSON.parse(evt.data);
+// --- Polling Real-Time ke /api/state (Kompatibel Vercel Serverless & Server Lokal) ---
+async function fetchState() {
+  try {
+    const res = await fetch('/api/state', { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const msg = await res.json();
     if (msg.latest) state.latest = msg.latest;
     if (Array.isArray(msg.series)) state.series = msg.series;
     if (Array.isArray(msg.alerts)) state.alerts = msg.alerts;
+
+    el('streamDot').classList.add('online');
+    if (msg.storage_mode === 'upstash-redis') {
+      el('connBadge').textContent = 'Live • Upstash Redis';
+      el('connBadge').className = 'pill pill-ok';
+    } else if (msg.storage_mode === 'local-file') {
+      el('connBadge').textContent = 'Server Lokal Aktif';
+      el('connBadge').className = 'pill pill-ok';
+    } else {
+      el('connBadge').textContent = 'Vercel • Memori Sementara';
+      el('connBadge').className = 'pill pill-warn';
+    }
     renderAll();
-  };
+  } catch {
+    el('streamDot').classList.remove('online');
+    el('connBadge').textContent = 'Koneksi Putus...';
+    el('connBadge').className = 'pill pill-danger';
+  }
 }
 
 // --- Direct Polling ke IP Wemos ---
@@ -77,6 +84,7 @@ el('btnPollWemos').addEventListener('click', () => {
     try {
       const r = await fetch(`/api/wemos/poll?ip=${encodeURIComponent(ip)}`);
       if (!r.ok) throw new Error('Gagal polling');
+      await fetchState();
     } catch (e) {
       el('connBadge').textContent = `Wemos offline (${ip})`;
       el('connBadge').className = 'pill pill-warn';
@@ -94,10 +102,12 @@ el('btnCancelAlarm').addEventListener('click', async () => {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ip: state.pollTimer ? ip : '' })
   });
+  await fetchState();
 });
 
 el('btnClearLog').addEventListener('click', async () => {
   await fetch('/api/history/clear', { method: 'POST' });
+  await fetchState();
 });
 
 // --- Mode Simulasi ---
@@ -113,6 +123,7 @@ window.sendSim = async (level) => {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(presets[level])
   });
+  await fetchState();
 };
 
 // --- Countdown Level 1 (30 detik) ---
@@ -339,4 +350,5 @@ function renderAlertsTable() {
 }
 
 window.addEventListener('resize', drawCharts);
-connectStream();
+fetchState();
+setInterval(fetchState, 2000);
