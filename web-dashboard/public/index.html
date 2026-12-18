@@ -108,8 +108,12 @@
             <span class="dot-leg leg-svm">SVM (g)</span>
           </div>
         </div>
-        <canvas id="vitalsChart" height="155"></canvas>
-        <canvas id="svmChart" height="95"></canvas>
+       <div style="position:relative; width:100%; height:155px; max-height:155px; overflow:hidden;">
+      <canvas id="vitalsChart" height="155" style="position:absolute; inset:0; width:100%; height:100%; display:block;"></canvas>
+    </div>
+    <div style="position:relative; width:100%; height:95px; max-height:95px; overflow:hidden; margin-top:10px;">
+      <canvas id="svmChart" height="95" style="position:absolute; inset:0; width:100%; height:100%; display:block;"></canvas>
+    </div>
       </div>
 
       <div class="card gps-card">
